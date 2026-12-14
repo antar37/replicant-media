@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 // The Worker is an ES module while this static-export project has no `type: module`.
-const source = await readFile(new URL("../src/worker.js", import.meta.url), "utf8");
+const source = await readFile(new URL("../src/site.js", import.meta.url), "utf8");
 const { default: worker } = await import(`data:text/javascript,${encodeURIComponent(source)}`);
 
 function assets(status = 404) {

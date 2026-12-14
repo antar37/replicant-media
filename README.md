@@ -32,3 +32,11 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+
+## AgentLens analytics
+
+`src/worker.js` wraps the site handler (`src/site.js`) with `withAgentLens` from `agentlens-collector`, so every request (people, AI agents, crawlers) is classified at the edge and sent to https://app.asktraffic.ai.
+
+- `AL_DASHBOARD` is a plain var in `wrangler.jsonc`.
+- `AL_KEY` is a Worker secret (`wrangler secret put AL_KEY --name replicant-media`). It is not in GitHub; `wrangler deploy` keeps existing secrets. If the key is regenerated in AgentLens (Workspace → Sites), re-run the command above.
+- Without both values the collector is a no-op and the site runs normally.
