@@ -70,6 +70,42 @@ export default function Container(props) {
   );
 }
 
+const NAV = [
+  ["Websites", "/websites", "hidden md:inline-flex"],
+  ["SEO", "/seo", "hidden sm:inline-flex"],
+  ["Google Ads", "/google-ads", "hidden md:inline-flex"],
+  ["Work", "/work", "hidden sm:inline-flex"],
+];
+
+const FOOTER = [
+  [
+    "Services",
+    [
+      ["Websites", "/websites"],
+      ["SEO", "/seo"],
+      ["Google Ads", "/google-ads"],
+      ["Reporting", "/reporting"],
+      ["Automations", "/automations"],
+    ],
+  ],
+  [
+    "Studio",
+    [
+      ["Work", "/work"],
+      ["Systems", "/#systems"],
+      ["Approach", "/#approach"],
+      ["Start a brief", "/starthere"],
+    ],
+  ],
+];
+
+function Logo({ size, className }) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- small inline SVG mark
+    <img src="/static/logo.svg" alt="" width={size} height={size} className={className} />
+  );
+}
+
 function SiteHeader() {
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
@@ -88,58 +124,38 @@ function SiteHeader() {
       }`}
     >
       <div className="max-w-[1440px] mx-auto px-5 md:px-10 h-14 md:h-16 flex items-center justify-between">
-        <a
+        <Link
           href="/"
           className="group inline-flex items-center gap-3 text-ink"
           aria-label="Replicant Media home"
         >
-          <img
-            src="/static/logo.svg"
-            alt=""
-            width="34"
-            height="34"
-            className="h-8 w-8 md:h-9 md:w-9 rounded-[10px] border border-ink/25 bg-black shadow-[0_0_16px_rgba(124,255,155,0.14)] transition-transform group-hover:scale-105"
+          <Logo
+            size={34}
+            className="h-8 w-8 md:h-9 md:w-9 rounded-[10px] border border-ink/25 bg-black transition-transform group-hover:scale-105"
           />
           <span className="font-display font-black text-2xl md:text-[28px] tracking-ultratight leading-none uppercase">
             Replicant
-            <span className="text-ink-muted">/</span>
-            <span className="text-ink-muted text-sm align-top tracking-wider">
-              MEDIA
+            <span className="max-[359px]:hidden">
+              <span className="text-ink-muted">/</span>
+              <span className="text-ink-muted text-sm align-top tracking-wider">
+                MEDIA
+              </span>
             </span>
           </span>
-        </a>
-        <nav className="flex items-center gap-2 md:gap-3">
-          <a
-            href="/seo"
-            className="hidden sm:inline-flex items-center px-3 py-3 min-h-[44px] font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-ink hover:bg-ink hover:text-bone transition-colors"
-          >
-            SEO
-          </a>
-          <Link
-            href="/work"
-            className="hidden sm:inline-flex items-center px-3 py-3 min-h-[44px] font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-ink hover:bg-ink hover:text-bone transition-colors"
-          >
-            Work
+        </Link>
+        <nav aria-label="Main" className="flex items-center gap-1 md:gap-2">
+          {NAV.map(([label, href, show]) => (
+            <Link
+              key={href}
+              href={href}
+              className={`${show} items-center px-3 min-h-[44px] font-mono text-[13px] font-bold text-ink hover:bg-ink hover:text-bone transition-colors`}
+            >
+              {label}
+            </Link>
+          ))}
+          <Link href="/starthere" className="btn-ink ml-2">
+            Start a brief
           </Link>
-          <a
-            href="/websites"
-            className="hidden md:inline-flex items-center px-3 py-3 min-h-[44px] font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-ink hover:bg-ink hover:text-bone transition-colors"
-          >
-            Websites
-          </a>
-          <a
-            href="/#systems"
-            className="hidden md:inline-flex items-center px-3 py-3 min-h-[44px] font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-ink hover:bg-ink hover:text-bone transition-colors"
-          >
-            Systems
-          </a>
-          <a
-            href="/starthere"
-            className="btn-ink"
-          >
-            <span className="w-1.5 h-1.5 rounded-full bg-acid animate-pulse" aria-hidden />
-            <span>Talk to us</span>
-          </a>
         </nav>
       </div>
     </header>
@@ -153,99 +169,46 @@ function SiteFooter() {
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-10">
           <div>
             <div className="flex items-center gap-4">
-              <img
-                src="/static/logo.svg"
-                alt=""
-                width="64"
-                height="64"
-                className="h-14 w-14 md:h-16 md:w-16 rounded-[18px] border border-ink/25 bg-black shadow-[0_0_24px_rgba(124,255,155,0.12)]"
+              <Logo
+                size={64}
+                className="h-14 w-14 md:h-16 md:w-16 rounded-[18px] border border-ink/25 bg-black"
               />
               <div className="font-display font-black text-5xl md:text-7xl tracking-ultratight leading-none uppercase text-ink">
                 Replicant Media
-                <span className="text-acid-deep">*</span>
               </div>
             </div>
-            <div className="mt-3 font-mono text-[11px] uppercase tracking-[0.22em] text-ink-muted">
-              [ Websites, SEO, ads &amp; automations for service businesses ]
-            </div>
+            <p className="mt-4 font-mono text-sm text-ink-muted">
+              Websites, SEO, ads &amp; automations for service businesses.
+            </p>
           </div>
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-x-8 gap-y-6 font-mono text-[11px] uppercase tracking-[0.16em]">
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-x-10 gap-y-6 font-mono text-sm">
+            {FOOTER.map(([heading, links]) => (
+              <div key={heading}>
+                <div className="text-ink-muted">{heading}</div>
+                <ul className="mt-2 text-ink font-bold">
+                  {links.map(([label, href]) => (
+                    <li key={href}>
+                      <Link href={href} className="inline-flex items-center min-h-[44px] hover:text-acid-deep transition-colors">
+                        {label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
             <div>
-              <div className="text-ink-faint">Practices</div>
-              <ul className="mt-2 text-ink font-bold">
-                <li>
-                  <a href="/websites" className="inline-flex items-center min-h-[44px] hover:text-acid-deep transition-colors">
-                    → Websites
-                  </a>
-                </li>
-                <li>
-                  <a href="/seo" className="inline-flex items-center min-h-[44px] hover:text-acid-deep transition-colors">
-                    → SEO
-                  </a>
-                </li>
-                <li>
-                  <a href="/google-ads" className="inline-flex items-center min-h-[44px] hover:text-acid-deep transition-colors">
-                    → Google Ads
-                  </a>
-                </li>
-                <li>
-                  <a href="/reporting" className="inline-flex items-center min-h-[44px] hover:text-acid-deep transition-colors">
-                    → Reporting
-                  </a>
-                </li>
-                <li>
-                  <a href="/automations" className="inline-flex items-center min-h-[44px] hover:text-acid-deep transition-colors">
-                    → Automations
-                  </a>
-                </li>
-              </ul>
-            </div>
-            <div>
-              <div className="text-ink-faint">Studio</div>
-              <ul className="mt-2 text-ink font-bold">
-                <li>
-                  <Link href="/work" className="inline-flex items-center min-h-[44px] hover:text-acid-deep transition-colors">
-                    → Work
-                  </Link>
-                </li>
-                <li>
-                  <a href="/#systems" className="inline-flex items-center min-h-[44px] hover:text-acid-deep transition-colors">
-                    → Systems
-                  </a>
-                </li>
-                <li>
-                  <a href="/#approach" className="inline-flex items-center min-h-[44px] hover:text-acid-deep transition-colors">
-                    → Approach
-                  </a>
-                </li>
-                <li>
-                  <a href="/starthere" className="inline-flex items-center min-h-[44px] hover:text-acid-deep transition-colors">
-                    → Contact
-                  </a>
-                </li>
-              </ul>
-            </div>
-            <div>
-              <div className="text-ink-faint">Reach</div>
-              <ul className="mt-2 text-ink font-bold">
-                <li>
-                  <a
-                    href="mailto:alex@replicant.media"
-                    className="inline-flex items-center min-h-[44px] hover:text-acid-deep transition-colors lowercase tracking-normal"
-                  >
-                    alex@replicant.media
-                  </a>
-                </li>
-              </ul>
+              <div className="text-ink-muted">Email</div>
+              <a
+                href="mailto:alex@replicant.media"
+                className="mt-2 inline-flex items-center min-h-[44px] text-ink font-bold hover:text-acid-deep transition-colors"
+              >
+                alex@replicant.media
+              </a>
             </div>
           </div>
         </div>
-        <div className="mt-12 pt-6 border-t-2 border-ink flex flex-col md:flex-row md:items-center md:justify-between gap-3 font-mono text-[11px] uppercase tracking-[0.22em] text-ink-muted">
-          <span>© {new Date().getFullYear()} Replicant Media — Built in public, shipped carefully.</span>
-          <span className="flex items-center gap-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-acid animate-pulse" aria-hidden />
-            <span>replicant.media — Online</span>
-          </span>
+        <div className="mt-12 pt-6 border-t-2 border-ink font-mono text-xs text-ink-muted">
+          © {new Date().getFullYear()} Replicant Media. Built in public, shipped carefully.
         </div>
       </div>
     </footer>

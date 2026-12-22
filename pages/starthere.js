@@ -28,10 +28,6 @@ export default function StartHere() {
       structuredData={[contactSchema]}
     >
       <section className="px-5 md:px-10 max-w-[1440px] mx-auto pt-12 md:pt-20 pb-20 md:pb-32">
-        <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-ink-muted font-bold">
-          Replicant Media / Start here
-        </div>
-        <span className="rule mt-6 mb-12 block" />
         <div className="grid lg:grid-cols-12 gap-10 lg:gap-16">
           <div className="lg:col-span-5">
             <h1 className="font-display font-black tracking-ultratight leading-[0.86] text-[17vw] md:text-[11vw] lg:text-[8rem] uppercase text-ink">
@@ -40,13 +36,13 @@ export default function StartHere() {
               version.
             </h1>
             <p className="mt-10 max-w-xl font-mono text-base md:text-lg leading-relaxed text-ink">
-              <span className="text-ink-muted">[ &gt; ]</span> Tell us what is stuck: the site that no longer explains the business, the SEO problem, the ad spend, the reporting gap, or the workflow everyone keeps doing by hand.
+              Tell us what is stuck: the site that no longer explains the business, the SEO problem, the ad spend, the reporting gap, or the workflow everyone keeps doing by hand.
             </p>
-            <dl className="mt-10 font-mono text-[11px] uppercase tracking-[0.18em] text-ink-muted font-bold border-t-2 border-ink max-w-xl">
+            <dl className="mt-10 font-mono text-sm text-ink-muted border-t-2 border-ink max-w-xl">
               <div className="flex items-center justify-between gap-4 border-b-2 border-ink py-4">
                 <dt>Email</dt>
                 <dd>
-                  <a className="text-ink hover:text-acid-deep lowercase tracking-normal" href="mailto:alex@replicant.media">
+                  <a className="text-ink hover:text-acid-deep transition-colors" href="mailto:alex@replicant.media">
                     alex@replicant.media
                   </a>
                 </dd>

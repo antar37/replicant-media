@@ -45,8 +45,11 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Lint
+        run: pnpm lint
+
       - name: Run regression tests
-        run: node --test tests/*.test.mjs
+        run: pnpm test
 
       - name: Verify Cloudflare API token is configured
         run: |

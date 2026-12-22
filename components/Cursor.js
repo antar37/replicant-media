@@ -7,7 +7,6 @@ const TEXT_SELECTOR = "[data-cursor='text']";
 export default function Cursor() {
   const dotRef = useRef(null);
   const ringRef = useRef(null);
-  const [mounted, setMounted] = useState(false);
   const [state, setState] = useState({ hover: false, text: false, pressed: false });
 
   useEffect(() => {
@@ -15,8 +14,12 @@ export default function Cursor() {
 
     const fine = window.matchMedia?.("(hover: hover) and (pointer: fine)");
     if (fine && !fine.matches) return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
 
-    setMounted(true);
+    /* The native cursor is hidden (in globals.css) only while this class is
+       set, so visitors keep a pointer if this script never runs. */
+    const root = document.documentElement;
+    root.classList.add("has-custom-cursor");
 
     let x = window.innerWidth / 2;
     let y = window.innerHeight / 2;
@@ -77,10 +80,9 @@ export default function Cursor() {
       document.documentElement.removeEventListener("mouseleave", onLeave);
       document.documentElement.removeEventListener("mouseenter", onEnter);
       cancelAnimationFrame(raf);
+      root.classList.remove("has-custom-cursor");
     };
   }, []);
-
-  if (!mounted) return null;
 
   const ringClass = [
     "cursor-ring",

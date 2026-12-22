@@ -44,8 +44,6 @@ module.exports = {
         rise: "rise 0.95s cubic-bezier(0.2, 0.8, 0.2, 1) backwards",
         fade: "fade 1.4s ease-out backwards",
         marquee: "marquee 38s linear infinite",
-        flicker: "flicker 6s linear infinite",
-        wobble: "wobble 0.6s ease-in-out infinite",
       },
       keyframes: {
         rise: {
@@ -59,19 +57,6 @@ module.exports = {
         marquee: {
           "0%": { transform: "translateX(0)" },
           "100%": { transform: "translateX(-50%)" },
-        },
-        flicker: {
-          "0%, 95%, 100%": { opacity: "1" },
-          "96%": { opacity: "0.4" },
-          "97%": { opacity: "1" },
-          "98%": { opacity: "0.5" },
-          "99%": { opacity: "0.95" },
-        },
-        wobble: {
-          "0%, 100%": { transform: "translate(0,0) rotate(0)" },
-          "25%": { transform: "translate(1px,-1px) rotate(0.4deg)" },
-          "50%": { transform: "translate(-1px,1px) rotate(-0.4deg)" },
-          "75%": { transform: "translate(1px,1px) rotate(0.2deg)" },
         },
       },
     },

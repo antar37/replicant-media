@@ -25,21 +25,8 @@ const TIMELINES = [
 export default function Subscribe() {
   return (
     <form action="/api/contact" method="post" className="flex flex-col gap-7">
-      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between font-mono text-[11px] uppercase tracking-[0.22em] text-ink-muted font-bold">
-        <span>{"// "}replicant_intake.jotform</span>
-        <span className="inline-flex items-center gap-2">
-          <span className="w-1.5 h-1.5 bg-acid-deep block animate-pulse" aria-hidden />
-          Jotform handoff
-        </span>
-      </div>
-      <span className="rule" />
-
-      <div className="border-2 border-ink bg-bone-soft p-4 font-mono text-xs leading-relaxed text-ink">
-        <span className="text-acid font-bold uppercase tracking-[0.18em]">Send the messy version.</span>{" "}
-        This goes to Replicant Media through Jotform so the brief is stored, searchable, and easy to follow up.
-      </div>
-
-      <input type="text" name="websiteTrap" className="hidden" tabIndex="-1" autoComplete="off" />
+      {/* Honeypot: hidden from people and assistive tech; bots fill it. */}
+      <input type="text" name="websiteTrap" className="hidden" tabIndex="-1" autoComplete="off" aria-hidden="true" />
 
       <div className="grid md:grid-cols-2 gap-5">
         <Field label="Name" required>
@@ -77,19 +64,24 @@ export default function Subscribe() {
         </Field>
 
         <Field label="Website / URL">
+          {/* type="text": a strict URL field rejects "example.com" typed without https:// */}
           <input
-            type="url"
+            type="text"
+            inputMode="url"
             name="url"
             autoComplete="url"
-            placeholder="https://example.com"
+            autoCapitalize="none"
+            spellCheck={false}
+            placeholder="example.com"
             className="field"
           />
         </Field>
       </div>
 
       <fieldset className="space-y-3">
-        <Legend>What needs fixing?</Legend>
-        <Label>What needs fixing?</Label>
+        <legend className="font-mono text-sm text-ink-muted font-bold">
+          What needs fixing?
+        </legend>
         <div className="mt-3 grid grid-cols-2 md:grid-cols-3 gap-2">
           {SERVICES.map((service) => (
             <CheckChip key={service} name="services" value={service}>
@@ -128,7 +120,7 @@ export default function Subscribe() {
           rows={6}
           name="projectBrief"
           required
-          placeholder="Tell me what is not working: the site, leads, ads, SEO, reporting, follow-up, or the workflow everyone keeps doing by hand."
+          placeholder="Tell us what is not working: the site, leads, ads, SEO, reporting, follow-up, or the workflow everyone keeps doing by hand."
           className="field"
         />
       </Field>
@@ -143,42 +135,27 @@ export default function Subscribe() {
       </Field>
 
       <div className="pt-2 flex flex-col-reverse md:flex-row md:items-center md:justify-between gap-4">
-        <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-ink-muted font-bold">
-          // stored in jotform
+        <p className="font-mono text-sm text-ink-muted">
+          Or email{" "}
+          <a href="mailto:alex@replicant.media" className="text-ink underline underline-offset-4 hover:text-acid-deep transition-colors">
+            alex@replicant.media
+          </a>
         </p>
         <button type="submit" className="btn-acid">
           <span className="w-2 h-2 bg-bone block" aria-hidden />
           <span>Send brief</span>
-          <span aria-hidden>→</span>
         </button>
       </div>
-
-      <p className="font-mono text-[11px] uppercase tracking-[0.16em] leading-relaxed text-ink-muted">
-        Prefer the hosted version?{" "}
-        <a
-          href="/api/contact/form"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-ink hover:text-acid-deep transition-colors"
-        >
-          Open it on Jotform
-        </a>
-        .
-      </p>
     </form>
   );
 }
 
 function Label({ children }) {
   return (
-    <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-ink-muted font-bold">
+    <span className="font-mono text-sm text-ink-muted font-bold">
       {children}
     </span>
   );
-}
-
-function Legend({ children }) {
-  return <legend className="sr-only">{children}</legend>;
 }
 
 function Field({ label, required, children }) {
@@ -195,7 +172,7 @@ function Field({ label, required, children }) {
 
 function CheckChip({ name, value, children }) {
   return (
-    <label className="chip cursor-pointer has-[:checked]:bg-acid has-[:checked]:text-bone has-[:checked]:border-acid">
+    <label className="chip cursor-pointer">
       <input type="checkbox" name={name} value={value} className="sr-only" />
       <span>{children}</span>
     </label>

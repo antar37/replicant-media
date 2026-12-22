@@ -48,20 +48,7 @@ export default function AsciiField({
   const cursorRef = useRef({ x: -9999, y: -9999, has: false });
   const reducedMotionRef = useRef(false);
   const [grid, setGrid] = useState({ cols: 96, rows: 22 });
-  const [charRatio, setCharRatio] = useState(0.6);
-
-  /* `cols` is picked off viewport width; `rows` is derived from the wrap's
-     actual height so the grid fills its container vertically too. The
-     ResizeObserver below handles both — this effect just sets a sensible
-     SSR default. */
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const w = window.innerWidth;
-    if (w < 640) setGrid((p) => ({ ...p, cols: 46 }));
-    else if (w < 1024) setGrid((p) => ({ ...p, cols: 74 }));
-    else if (w < 1440) setGrid((p) => ({ ...p, cols: 100 }));
-    else setGrid((p) => ({ ...p, cols: 118 }));
-  }, []);
+  const visibleRef = useRef(true);
 
   /* prefers-reduced-motion */
   useEffect(() => {
@@ -75,15 +62,15 @@ export default function AsciiField({
     return () => m.removeEventListener?.("change", onChange);
   }, []);
 
-  /* measure the actual mono font character aspect ratio once */
+  /* Skip the per-frame work while the field is scrolled out of view. */
   useEffect(() => {
-    if (typeof document === "undefined") return;
-    const c = document.createElement("canvas");
-    const ctx = c.getContext("2d");
-    if (!ctx) return;
-    ctx.font = `400 16px "Space Mono", ui-monospace, monospace`;
-    const m = ctx.measureText("M");
-    if (m.width > 0) setCharRatio(m.width / 16);
+    const wrap = wrapRef.current;
+    if (!wrap || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([entry]) => {
+      visibleRef.current = entry.isIntersecting;
+    });
+    io.observe(wrap);
+    return () => io.disconnect();
   }, []);
 
   /* Combined sizing: derive cols (width) and rows (height) from the wrap's
@@ -94,6 +81,15 @@ export default function AsciiField({
     const pre = preRef.current;
     if (!wrap || !pre) return;
     const lineHeight = 0.95;
+
+    /* Measure the mono font's character aspect ratio once. */
+    let charRatio = 0.6;
+    const ctx = document.createElement("canvas").getContext("2d");
+    if (ctx) {
+      ctx.font = `400 16px ${getComputedStyle(pre).fontFamily}`;
+      const m = ctx.measureText("M");
+      if (m.width > 0) charRatio = m.width / 16;
+    }
 
     const apply = (w, h) => {
       if (w <= 0 || h <= 0) return;
@@ -122,7 +118,7 @@ export default function AsciiField({
     });
     ro.observe(wrap);
     return () => ro.disconnect();
-  }, [charRatio]);
+  }, []);
 
   /* prefill <pre> with whitespace so layout is stable before first frame */
   useEffect(() => {
@@ -284,7 +280,7 @@ export default function AsciiField({
       const t = elapsed * 3.6; // legacy time scale used by the wave maths
       const mask = maskRef.current;
       const pre = preRef.current;
-      if (!mask || !pre) {
+      if (!mask || !pre || !visibleRef.current) {
         raf = requestAnimationFrame(tick);
         return;
       }

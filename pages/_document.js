@@ -49,7 +49,6 @@ const orgSchema = {
     availableLanguage: ["English"],
     areaServed: "Worldwide",
   },
-  sameAs: [],
 };
 
 const siteSchema = {

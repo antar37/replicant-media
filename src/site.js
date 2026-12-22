@@ -14,7 +14,7 @@ const escapeHtml = (value) =>
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 
-const page = ({ title, eyebrow = "replicant/contact", message, detail = "", status = 200 }) =>
+const page = ({ title, message, detail = "", status = 200, headers }) =>
   html(
     `<!doctype html>
 <html lang="en">
@@ -26,26 +26,28 @@ const page = ({ title, eyebrow = "replicant/contact", message, detail = "", stat
     :root{color-scheme:dark;--bg:#030303;--ink:#f2f2e8;--muted:#8a928c;--acid:#7cff9b;--line:#f2f2e8}
     body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(circle at 50% 10%,rgba(124,255,155,.10),transparent 32rem),#000;color:var(--ink);font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;text-shadow:0 0 10px rgba(124,255,155,.12)}
     main{width:min(760px,calc(100vw - 32px));border:2px solid var(--line);background:var(--bg);padding:32px;box-shadow:0 0 32px rgba(124,255,155,.08)}
-    .eyebrow{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);font-weight:700}
-    h1{font-size:clamp(42px,12vw,104px);line-height:.86;margin:24px 0 20px;text-transform:uppercase;letter-spacing:-.07em}
+    h1{font-size:clamp(42px,12vw,104px);line-height:.86;margin:0 0 20px;text-transform:uppercase;letter-spacing:-.07em}
     p{line-height:1.65;color:var(--ink)}
     a{color:var(--acid);font-weight:700;text-transform:uppercase;letter-spacing:.12em;font-size:12px}
   </style>
 </head>
-<body><main><div class="eyebrow">// ${escapeHtml(eyebrow)}</div><h1>${escapeHtml(title)}</h1><p>${escapeHtml(message)}</p>${detail ? `<p>${escapeHtml(detail)}</p>` : ""}<p><a href="/">← Back to Replicant Media</a></p></main></body>
+<body><main><h1>${escapeHtml(title)}</h1><p>${escapeHtml(message)}</p>${detail ? `<p>${escapeHtml(detail)}</p>` : ""}<p><a href="/">← Back to Replicant Media</a></p></main></body>
 </html>`,
-    { status }
+    { status, headers: { "x-robots-tag": "noindex", "cache-control": "no-store", ...headers } }
   );
 
 const field = (env, key, fallback) => env[`JOTFORM_FIELD_${key}`] || fallback;
 
 function getFormValues(formData) {
   const services = formData.getAll("services").filter(Boolean).join(", ");
+  // The form accepts "example.com"; store it as a full address.
+  const rawUrl = String(formData.get("url") || "").trim();
+  const url = rawUrl && !/^https?:\/\//i.test(rawUrl) ? `https://${rawUrl}` : rawUrl;
   return {
     name: formData.get("name") || "",
-    email: formData.get("email") || "",
+    email: String(formData.get("email") || "").trim(),
     company: formData.get("company") || "",
-    url: formData.get("url") || "",
+    url,
     services,
     budget: formData.get("budget") || "",
     timeline: formData.get("timeline") || "",
@@ -83,15 +85,15 @@ async function handleContact(request, env) {
       title: "Method blocked",
       message: "Use the contact form on the Replicant Media homepage.",
       status: 405,
+      headers: { allow: "POST" },
     });
   }
 
   if (!env.JOTFORM_FORM_ID) {
     return page({
-      title: "Form not wired yet",
-      message:
-        "The site form is built, but the Cloudflare Worker still needs JOTFORM_FORM_ID set before it can submit to Jotform.",
-      detail: "For now, email alex@replicant.media with the project brief.",
+      title: "Form unavailable",
+      message: "The form cannot send right now. Your brief was not sent.",
+      detail: "Please email alex@replicant.media with the same details.",
       status: 503,
     });
   }
@@ -106,37 +108,42 @@ async function handleContact(request, env) {
     });
   }
 
-  if (!values.email || !values.projectBrief) {
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email) || !String(values.projectBrief).trim()) {
     return page({
-      title: "Missing signal",
-      message: "Email and the project brief are required so there is enough context to reply usefully.",
+      title: "Two fields missing",
+      message: "Add your email and what is stuck, then send the brief again.",
       status: 400,
     });
   }
 
-  const jotformResponse = await fetch(`https://submit.jotform.com/submit/${env.JOTFORM_FORM_ID}`, {
-    method: "POST",
-    headers: {
-      "content-type": "application/x-www-form-urlencoded;charset=UTF-8",
-      "user-agent": "Replicant Media Worker Contact Form",
-    },
-    body: buildJotformPayload(env, values),
-    redirect: "manual",
-  });
+  let jotformResponse;
+  try {
+    jotformResponse = await fetch(`https://submit.jotform.com/submit/${env.JOTFORM_FORM_ID}`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/x-www-form-urlencoded;charset=UTF-8",
+        "user-agent": "Replicant Media Worker Contact Form",
+      },
+      body: buildJotformPayload(env, values),
+      redirect: "manual",
+    });
+  } catch (error) {
+    console.error("contact: Jotform request failed", error);
+  }
 
-  if (![200, 302, 303].includes(jotformResponse.status)) {
+  if (!jotformResponse || ![200, 302, 303].includes(jotformResponse.status)) {
+    if (jotformResponse) console.error("contact: Jotform status", jotformResponse.status);
     return page({
-      title: "Transmission failed",
-      message: "Jotform did not accept the brief. Please email alex@replicant.media and include the same details.",
-      detail: `Jotform status: ${jotformResponse.status}`,
+      title: "Not sent",
+      message: "We could not confirm that your brief was sent.",
+      detail: "Please email alex@replicant.media with the same details.",
       status: 502,
     });
   }
 
   return page({
     title: "Brief received",
-    message:
-      "Thanks. The project brief was handed to Jotform and Replicant Media can follow up with a practical next step.",
+    message: "Thanks. Replicant Media has your brief and will reply by email.",
   });
 }
 
@@ -151,7 +158,7 @@ function handleHostedForm(env) {
 }
 
 // Plain site handler (redirects, contact API, static assets). Wrapped with AgentLens in src/worker.js.
-export default {
+const site = {
   async fetch(request, env) {
     const url = new URL(request.url);
 
@@ -172,3 +179,5 @@ export default {
     return env.ASSETS.fetch(request);
   },
 };
+
+export default site;
